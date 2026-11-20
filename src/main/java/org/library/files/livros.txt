@@ -1,0 +1,5 @@
+0;Agatha Christie;Assassinato no Expresso do Oriente;1934;true
+0;Machado de Assis;Dom Casmurro;1899;true
+0;George Orwell;1984;1949;true
+0;J.R.R. Tolkien;O Hobbit;1937;true
+0;Antoine de Saint-Exupéry;O Pequeno Príncipe;1943;true
