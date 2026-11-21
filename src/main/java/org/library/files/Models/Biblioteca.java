@@ -1,15 +1,19 @@
 package org.library.files.Models;
+import org.library.files.Data.EmprestimoDB;
 import org.library.files.Data.Persistencia;
+import org.library.files.Data.UsuarioDB;
+
 import java.util.ArrayList;
 import java.util.Scanner;
 
 public class Biblioteca {
     private ArrayList<Livro> livros = new ArrayList<>();
     private ArrayList<Usuario> usuarios = new ArrayList<>();
+    private ArrayList<Emprestimo> emprestimos = new ArrayList<>();
     Scanner input = new Scanner(System.in);
 
     public int proximoId(){
-        int maiorId = 1;
+        int maiorId = 0;
         for (Livro livro:getLivros()) {
             if (livro.getId() > maiorId) {
                 maiorId = livro.getId();
@@ -58,11 +62,12 @@ public class Biblioteca {
             if (livro.getTitulo().equalsIgnoreCase(tituloBuscado)) {
                 this.livros.remove(i);
                 System.out.println("Livro excluído: " + livro.getTitulo());
+                Persistencia.ReescreverTXT(this.getLivros());
                 return;
             }
         }
         System.out.println("Livro não encontrado: " + tituloBuscado);
-        Persistencia.ReescreverTXT(this.getLivros());
+
     }
 
     public void emprestarLivro(String titulo, Usuario usuario) {
@@ -71,24 +76,44 @@ public class Biblioteca {
             if (livro.getTitulo().equalsIgnoreCase(tituloBuscado) && livro.isDisponivel()) {
                 livro.setDisponivel(false);
                 System.out.println("Livro emprestado: " + livro.getTitulo());
+                Persistencia.ReescreverTXT(this.getLivros());
+                Emprestimo emprestimo = new Emprestimo(proximoIdEmprestimo(), usuario.getId(), livro.getId());
+                this.getEmprestimos().add(emprestimo);
+                EmprestimoDB.reescreverTXT(this.getEmprestimos());
                 return;
             }
         }
         System.out.println("Livro não disponível para empréstimo: " + tituloBuscado);
-        Persistencia.ReescreverTXT(this.getLivros());
+
     }
 
     public void devolverLivro(String titulo, Usuario usuario) {
         String tituloBuscado = titulo.trim();
+
         for (Livro livro : this.livros) {
             if (livro.getTitulo().equalsIgnoreCase(tituloBuscado) && !livro.isDisponivel()) {
+                boolean encontrou = false;
+
+                for (Emprestimo emprestimo:this.getEmprestimos()){
+                    if(emprestimo.getIdLivro() == livro.getId() && emprestimo.getIdUsuario() == usuario.getId()) {
+                        this.emprestimos.remove(emprestimo);
+                        EmprestimoDB.reescreverTXT(this.getEmprestimos());
+
+                        encontrou = true;
+                        break;
+                    }
+                    if (!encontrou) {
+                        System.out.println("Este livro não está em sua posse para ser devolvido!!");
+                        return;
+                    }
+                }
                 livro.setDisponivel(true);
                 System.out.println("Livro devolvido: " + livro.getTitulo());
+                Persistencia.ReescreverTXT(this.getLivros());
                 return;
             }
         }
         System.out.println("Livro não encontrado ou já disponível: " + tituloBuscado);
-        Persistencia.ReescreverTXT(this.getLivros());
     }
 
     public void listarLivros() {
@@ -143,16 +168,29 @@ public class Biblioteca {
         return this.usuarios;
     }
 
+    public void setUsuarios() {
+        ArrayList<String> dados = UsuarioDB.lerTXT();
+        for (String objeto:dados) {
+            String[] atr = objeto.split(";");
+            Usuario usuario = new Usuario(Integer.parseInt(atr[0]), atr[1]);
+            usuarios.add(usuario);
+        }
+
+        this.usuarios = usuarios;
+    }
+
     public Usuario criarUsuario() {
         System.out.println("Digite o nome: ");
         String nome = input.nextLine();
 
         Usuario usuario = new Usuario(proximoIdUser(), nome);
+        this.getUsuarios().add(usuario);
+        UsuarioDB.reescreverTXT(this.getUsuarios());
         return usuario;
     }
 
     public int proximoIdUser(){
-        int maiorId = 1;
+        int maiorId = 0;
         for (Usuario usuario:getUsuarios()) {
             if (usuario.getId() > maiorId) {
                 maiorId = usuario.getId();
@@ -160,4 +198,23 @@ public class Biblioteca {
         }
         return maiorId + 1;
     };
+
+
+    public ArrayList<Emprestimo> getEmprestimos() {
+        return this.emprestimos;
+    }
+
+    public  int proximoIdEmprestimo(){
+        int maiorId = 0;
+        for (Emprestimo emprestimo:getEmprestimos()) {
+            if (emprestimo.getId() > maiorId) {
+                maiorId = emprestimo.getId();
+            }
+        }
+        return maiorId + 1;
+    }
+
+    public void setEmprestimos() {
+        this.emprestimos = EmprestimoDB.carregarEmprestimos();
+    }
 }

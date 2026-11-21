@@ -17,4 +17,8 @@ public class Usuario {
     public String getNome(){
         return nome;
     }
+
+    public String toString(){
+        return this.getNome();
+    }
 }
