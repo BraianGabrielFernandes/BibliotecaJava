@@ -1,24 +1,27 @@
 package org.library.files;
 
+import org.library.files.Data.LivroDAO;
 import org.library.files.Models.Biblioteca;
 import org.library.files.Models.Livro;
 import org.library.files.Models.Usuario;
 
 import java.io.File;
+import java.sql.SQLException;
 import java.util.Scanner;
 
 public class Main {
-    public static void main(String[] args) {
+    public static void main(String[] args) throws SQLException {
         Biblioteca biblioteca = new Biblioteca();
+
         biblioteca.setLivros();
         biblioteca.setUsuarios();
-        biblioteca.
+        biblioteca.setEmprestimos();
 
         menu(biblioteca);
 
     }
 
-    public static void menu(Biblioteca biblioteca){
+    public static void menu(Biblioteca biblioteca) throws SQLException {
         Usuario usuarioLogado;
 
         Scanner input = new Scanner(System.in);
@@ -110,6 +113,10 @@ public class Main {
                     System.out.println("Digite o ano: ");
                     int ano = input.nextInt();
                     biblioteca.adicionarLivro(autor, titulo, ano);
+                    break;
+                case 6:
+                    String livro = input.nextLine();
+                    biblioteca.excluirLivro(livro);
                     break;
                 case 7:
                     System.out.println("Saindo...");
