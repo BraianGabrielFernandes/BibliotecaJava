@@ -69,12 +69,13 @@ public class LivroDAO {
 
     public static void atualizarLivro(Livro livro){
         try(Connection conn = ConnectionFactory.getConnection();
-        PreparedStatement stmt = conn.prepareStatement("UPDATE LIVROS SET titulo = ?, autor = ?, anoPublicacao = ? WHERE id = ?");)
+        PreparedStatement stmt = conn.prepareStatement("UPDATE LIVROS SET titulo = ?, autor = ?, anoPublicacao = ?, disponivel WHERE id = ?");)
         {
             stmt.setString(1, livro.getTitulo());
             stmt.setString(2, livro.getAutor());
             stmt.setInt(3, livro.getAnoPublicacao());
-            stmt.setInt(4, livro.getId());
+            stmt.setBoolean(4, livro.getDisponivel());
+            stmt.setInt(5, livro.getId());
             stmt.executeUpdate();
 
         } catch (SQLException e) {
